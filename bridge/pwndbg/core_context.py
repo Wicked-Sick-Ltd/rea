@@ -43,13 +43,14 @@ def inspect(request):
     # is selected. Occupy that slot with the already running, owned debugger;
     # exec-file loads no symbols and never runs it. Clear it before any query.
     # /proc/self/exe identifies this process, not the core's historical PID.
-    architecture = {"x86_64-little-endian": "i386:x86-64", "aarch64-little-endian": "aarch64"}.get(request["architecture"])
-    if architecture is None:
+    architecture_command = {"x86_64-little-endian": "set architecture i386:x86-64", "aarch64-little-endian": "set architecture aarch64"}.get(request["architecture"])
+    if architecture_command is None:
         raise ContextFailure("unsupported", "Unsupported recorded core architecture.")
     gdb.execute("exec-file /proc/self/exe", to_string=True)
-    # The placeholder must not select the core's architecture. Reuse the
-    # decoder's validated profile, including for cross-architecture GDB builds.
-    gdb.execute("set architecture " + architecture, to_string=True)
+    # The placeholder must not select the core's architecture. Reuse a complete
+    # command from the decoder's validated profile, including for cross-architecture
+    # GDB builds, with no concatenated architecture token.
+    gdb.execute(architecture_command, to_string=True)
     gdb.execute("core-file ../object.snapshot", to_string=True)
     gdb.execute("file", to_string=True)
     inferior = gdb.selected_inferior()
