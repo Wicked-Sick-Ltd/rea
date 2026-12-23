@@ -274,6 +274,20 @@ describe("binary plist UID widths", () => {
     },
   );
 
+  it("rejects an over-budget table before scanning invalid offsets", () => {
+    const bytes = Buffer.alloc(14 + 3 + 32);
+    bytes[8] = 0xa1;
+    bytes[9] = 1;
+    bytes[10] = 0x82;
+    bytes[11] = 1;
+    bytes[12] = 2;
+    bytes[13] = 3;
+    binaryPlistObjectTable(bytes, [8, 10, 14], 14);
+    expect(() =>
+      estimateBinaryPlistExpansion(bytes, 1, { uidProjection: true }),
+    ).toThrow(PropertyListDecodeBudgetFailure);
+  });
+
   it("rejects an invalid offset before UID normalization can make it reachable", () => {
     // Array object 0 references a 3-byte UID. Object 2 is unused and names
     // the offset table itself. Cloning the UID forward would put that entry
