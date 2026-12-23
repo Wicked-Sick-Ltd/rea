@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { build, buildBinary, parseBinary } from "plist";
 import { expect, it } from "vitest";
 import { inspectBundleKeyedArchive } from "../../../src/artifacts/apple/KeyedArchiveReader.js";
+import { estimateBinaryPlistExpansion } from "../../../src/artifacts/apple/PropertyListDecodeBudget.js";
 import { keyedArchiveResultSchema } from "../../../src/domain/apple/keyedArchive.js";
 import { parseEvidence } from "../../../src/domain/evidence.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
@@ -13,7 +14,6 @@ const scenarios = [
   "integer-collision",
   "integer-real-collision",
   "opaque-xml",
-  "supplemental-binary-table",
 ] as const;
 const fixture = async (scenario: (typeof scenarios)[number]) => {
   const root = await createTestTempDirectory("rea-integer-ambiguity-");
@@ -33,47 +33,25 @@ const fixture = async (scenario: (typeof scenarios)[number]) => {
     $objects: ["$null", fields],
     $top: { root: { CF$UID: 1 } },
   };
-  let bytes: Buffer;
-  if (scenario === "supplemental-binary-table") {
-    bytes = Buffer.from(
-      buildBinary({
-        ...source,
-        $top: { root: { UID: 1 } },
-        $objects: ["$null", { real: 9007199254740992 }],
-      }),
+  let xml = build(source)
+    .replace(
+      "<string>__FIRST__</string>",
+      `<integer>${scenario === "integer-collision" ? "9007199254740992" : "9007199254740993"}</integer>`,
+    )
+    .replace(
+      "<string>__SECOND__</string>",
+      "<integer>9007199254740993</integer>",
+    )
+    .replace(
+      "<string>__REAL__</string>",
+      `<real>${scenario === "opaque-xml" ? "9007199254740996" : "9007199254740992"}</real>`,
     );
-    const trailer = bytes.length - 32;
-    // Add one unreachable offset entry backed by the first trailer byte. The
-    // locked primary decoder accepts it; supplemental pre-trailer capacity does not.
-    bytes.writeBigUInt64BE(
-      bytes.readBigUInt64BE(trailer + 8) + 1n,
-      trailer + 8,
+  if (scenario === "opaque-xml")
+    xml = xml.replace(
+      "</plist>",
+      "<!-- <integer>9007199254740993</integer><real>9007199254740992</real> --></plist>",
     );
-    const original = parseBinary(bytes);
-    expect(original).toMatchObject({
-      $objects: ["$null", { real: 9007199254740992 }],
-    });
-  } else {
-    let xml = build(source)
-      .replace(
-        "<string>__FIRST__</string>",
-        `<integer>${scenario === "integer-collision" ? "9007199254740992" : "9007199254740993"}</integer>`,
-      )
-      .replace(
-        "<string>__SECOND__</string>",
-        "<integer>9007199254740993</integer>",
-      )
-      .replace(
-        "<string>__REAL__</string>",
-        `<real>${scenario === "opaque-xml" ? "9007199254740996" : "9007199254740992"}</real>`,
-      );
-    if (scenario === "opaque-xml")
-      xml = xml.replace(
-        "</plist>",
-        "<!-- <integer>9007199254740993</integer><real>9007199254740992</real> --></plist>",
-      );
-    bytes = Buffer.from(xml);
-  }
+  const bytes = Buffer.from(xml);
   const path = join(root, "archive.plist");
   await writeFile(path, bytes);
   return {
@@ -128,8 +106,6 @@ const verify = (
     );
     if (countNote !== undefined)
       expect(countNote).toMatch(/^1 observed integer literal/u);
-  } else {
-    expect(fields.real).toBe(9007199254740992);
   }
 };
 it.each(scenarios)(
@@ -144,6 +120,35 @@ it.each(scenarios)(
     verify(result, scenario, item.digest);
   },
 );
+it("rejects a binary offset table that extends into the trailer", async () => {
+  const bytes = Buffer.from(
+    buildBinary({
+      $archiver: "NSKeyedArchiver",
+      $version: 100000,
+      $objects: ["$null", { real: 9007199254740992 }],
+      $top: { root: { UID: 1 } },
+    }),
+  );
+  const trailer = bytes.length - 32;
+  // One extra offset entry reads the first trailer byte. plist >= 5.0.1
+  // rejects that table, and the decoder preflight uses the same boundary.
+  bytes.writeBigUInt64BE(bytes.readBigUInt64BE(trailer + 8) + 1n, trailer + 8);
+  expect(() => parseBinary(bytes)).toThrow(/bad trailer/u);
+  expect(() =>
+    estimateBinaryPlistExpansion(bytes, 1024 * 1024, { bounds: "decoder" }),
+  ).toThrow(new TypeError("binary plist trailer or object table is invalid"));
+  const root = await createTestTempDirectory("rea-integer-ambiguity-");
+  const path = join(root, "archive.plist");
+  await writeFile(path, bytes);
+  await expect(
+    inspectBundleKeyedArchive({
+      bundlePath: root,
+      targetSha256: createHash("sha256").update(bytes).digest("hex"),
+      parameters: { path: "archive.plist", limit: 100 },
+    }),
+  ).rejects.toThrow(/trailer or object table is invalid/u);
+});
+
 cliTest.for(scenarios)(
   "built CLI retains numeric meaning for %s",
   async (scenario, { cli }) => {

@@ -1,7 +1,7 @@
 REA third-party npm runtime copyright, license and NOTICE texts
 Collected from integrity-verified locked npm archives. Release-specific supplements and upstream notice gaps are identified in their entries.
 External engines are separately obtained; see THIRD_PARTY_NOTICES.md.
-Runtime dependency fingerprint (SHA-256): c734d1002687923039cebcb697463f33661d6cf28da547f4d4f116c3d5f9028e
+Runtime dependency fingerprint (SHA-256): baea2a923c88b3e626966bd189398226bd11d6b904ee15eb3ebab4c2a1868100
 
 ===== @babel/helper-string-parser@8.0.6 =====
 Declared license: MIT
@@ -6122,10 +6122,10 @@ This software contains code derived from the Puppeteer project (https://github.c
 available under the Apache 2.0 license (https://github.com/puppeteer/puppeteer/blob/master/LICENSE).
 
 
-===== plist@5.0.0 =====
+===== plist@5.0.1 =====
 Declared license: MIT
-Archive: https://registry.npmjs.org/plist/-/plist-5.0.0.tgz
-Integrity: sha512-20N+g1DvMm/DFRbsvER7tT4wDryq0WunK7VMkDaiJcKNapAnUMkTsAnacFYf8n420F4Hf6/hefgmJRkMb1M0fg==
+Archive: https://registry.npmjs.org/plist/-/plist-5.0.1.tgz
+Integrity: sha512-glEmKqNrWpLJAf7VSUxAUTCQ1eh3R4lm6uOYyiSx/eLSlzh+X/Zw59cJCB5IXVTb7AAr3QKNHo1RF+ZK58MdtA==
 Scope: npm runtime dependency, including optional platform packages.
 
 --- package/LICENSE ---

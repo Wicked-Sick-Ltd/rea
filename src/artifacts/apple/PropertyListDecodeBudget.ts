@@ -166,9 +166,11 @@ export interface BinaryPlistExpansionOptions {
   /** Error for budget, depth, and reference-cycle failures. */
   readonly fail?: (kind: BinaryPlistExpansionFailure, message: string) => Error;
   /**
-   * Structural bounds: "strict" keeps objects and the offset table before the
-   * trailer; "decoder" follows the decoder's object-table boundary policy
-   * while still rejecting structures whose coercion would lose plist facts.
+   * Structural bounds. Both modes keep the offset table before the trailer,
+   * matching plist >= 5.0.1. "strict" also keeps object payloads before the
+   * offset table. "decoder" follows the decoder for other object and
+   * reference bytes, which may extend through the end of the file, while
+   * still rejecting structures whose coercion would lose plist facts.
    */
   readonly bounds?: "strict" | "decoder";
 }
@@ -272,8 +274,8 @@ export const estimateBinaryPlistExpansion = (
   const objectCount = readInteger(trailer + 8, 8);
   const topObject = readInteger(trailer + 16, 8);
   const offsetTable = readInteger(trailer + 24, 8);
-  const tableEnd = bounds === "strict" ? trailer : bytes.length;
   const objectsEnd = bounds === "strict" ? offsetTable : bytes.length;
+  // plist >= 5.0.1 rejects an offset table that extends into the trailer.
   if (
     objectCount < 1 ||
     topObject < 0 ||
@@ -281,7 +283,7 @@ export const estimateBinaryPlistExpansion = (
     offsetTable < 8 ||
     !Number.isSafeInteger(objectCount * offsetSize) ||
     !Number.isSafeInteger(offsetTable + objectCount * offsetSize) ||
-    offsetTable + objectCount * offsetSize > tableEnd
+    offsetTable + objectCount * offsetSize > trailer
   )
     throw new TypeError("binary plist trailer or object table is invalid");
   if (
@@ -309,6 +311,15 @@ export const estimateBinaryPlistExpansion = (
   let binaryPrototypeKeyObserved = false;
   if (estimate > maxBytes)
     throw fail("expansion", `binary plist object table exceeds ${budget}`);
+  // plist >= 5.0.1 rejects every offset-table entry before parsing, including
+  // objects the root does not reach. Check the original table after the
+  // budget guard and before traversal: a cloned UID can leave an out-of-range
+  // entry pointing at replacement bytes the patched parser would then accept.
+  for (let object = 0; object < objectCount; object += 1) {
+    const offset = readInteger(offsetTable + object * offsetSize, offsetSize);
+    if (offset < 8 || offset >= offsetTable)
+      throw new TypeError("binary plist object offset is invalid");
+  }
 
   const active = new Set<number>();
   const pending: Array<{

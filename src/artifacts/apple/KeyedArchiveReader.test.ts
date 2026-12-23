@@ -738,9 +738,8 @@ describe("binary plist date object region", () => {
   });
 
   it("refuses a decoder-bounds date whose marker sits past the offset table", () => {
-    // The one-byte offset table at byte 8 names an object at byte 9. That
-    // 0x33 marker and its eight payload bytes fit in the file, which decoder
-    // bounds would otherwise accept, but they are outside the object region.
+    // The one-byte offset table at byte 8 names an object at byte 9. plist
+    // >= 5.0.1 rejects that offset before date-payload checks, in both modes.
     const bytes = Buffer.alloc(64);
     bytes.write("bplist00");
     bytes[8] = 9;
@@ -753,10 +752,10 @@ describe("binary plist date object region", () => {
     bytes.writeBigUInt64BE(8n, trailer + 24);
     expect(() =>
       estimateBinaryPlistExpansion(bytes, 1024 * 1024, { bounds: "decoder" }),
-    ).toThrow(new TypeError("binary plist date object is truncated"));
+    ).toThrow(new TypeError("binary plist object offset is invalid"));
     expect(() =>
       decodeKeyedArchiveBytes(bytes, { offset: 0, limit: 1 }),
-    ).toThrow(new TypeError("binary plist date object is truncated"));
+    ).toThrow(new TypeError("binary plist object offset is invalid"));
   });
 });
 

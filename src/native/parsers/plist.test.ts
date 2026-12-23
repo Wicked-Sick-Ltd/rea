@@ -377,19 +377,20 @@ it("keeps reachable date uncertainty when another object is malformed", () => {
   );
 });
 
-it("retains reachable date source facts when an unreachable offset is invalid", () => {
+it("rejects an unreachable invalid offset after retaining its date scan", () => {
   const bytes = binaryWithReachableAndUnreachableDate();
   bytes[22] = 0xff;
   const metadata = scanBinaryPlistScalars(bytes);
   const parsed = parsePlistBinary(bytes);
 
+  // The scanner still records the reachable date. plist >= 5.0.1 then
+  // rejects every offset-table entry, including this unreachable one.
   expect(metadata.dates).toHaveLength(1);
   expect(metadata.dates[0]?.secondsSince2001).toBe(0.1005);
-  expect(parsed.ok).toBe(true);
-  if (!parsed.ok) throw parsed.error;
-  expect(parsed.value.value).toEqual([{ $plist_type: "date", iso8601: null }]);
-  expect(parsed.value.limitations).toContainEqual(
-    expect.stringContaining("number metadata could not be completely observed"),
+  expect(parsed.ok).toBe(false);
+  if (parsed.ok) throw new Error("expected invalid offset rejection");
+  expect(parsed.error.message).toContain(
+    "binary plist object offset is invalid",
   );
 });
 
