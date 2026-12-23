@@ -389,7 +389,9 @@ it("rejects an unreachable invalid offset after retaining its date scan", () => 
   expect(metadata.dates[0]?.secondsSince2001).toBe(0.1005);
   expect(parsed.ok).toBe(false);
   if (parsed.ok) throw new Error("expected invalid offset rejection");
-  expect(parsed.error.message).toContain("bad offset for object 2");
+  expect(parsed.error.message).toContain(
+    "binary plist object offset is invalid",
+  );
 });
 
 it("does not rewrite shared bytes when a reachable date overlaps another object", () => {

@@ -226,7 +226,7 @@ describe("binary plist scalar bounds", () => {
             bounds: "decoder",
             numberProjection: true,
           }),
-        ).toThrow(/truncated/u);
+        ).toThrow(new TypeError("binary plist object offset is invalid"));
       }
     },
   );
@@ -273,6 +273,30 @@ describe("binary plist UID widths", () => {
       });
     },
   );
+
+  it("rejects an invalid offset before UID normalization can make it reachable", () => {
+    // Array object 0 references a 3-byte UID. Object 2 is unused and names
+    // the offset table itself. Cloning the UID forward would put that entry
+    // on the replacement bytes, which plist >= 5.0.1 would then accept.
+    const bytes = Buffer.alloc(14 + 3 + 32);
+    bytes[8] = 0xa1;
+    bytes[9] = 1;
+    bytes[10] = 0x82;
+    bytes[11] = 1;
+    bytes[12] = 2;
+    bytes[13] = 3;
+    binaryPlistObjectTable(bytes, [8, 10, 14], 14);
+    expect(() => parseBinary(bytes)).toThrow(/bad offset for object 2/u);
+    const normalized = decodeBinaryPlistUids(bytes, [{ offset: 10, width: 4 }]);
+    expect(parseBinary(normalized)).toEqual([{ UID: 0x010203 }]);
+    for (const bounds of ["strict", "decoder"] as const)
+      expect(() =>
+        estimateBinaryPlistExpansion(bytes, 1024 * 1024, {
+          bounds,
+          uidProjection: true,
+        }),
+      ).toThrow(new TypeError("binary plist object offset is invalid"));
+  });
 
   it("accounts for appended UID records before admitting the decode copy", () => {
     const bytes = binaryPlistWithUid(3, 0xabcdefn);

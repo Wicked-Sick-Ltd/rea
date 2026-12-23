@@ -291,6 +291,15 @@ export const estimateBinaryPlistExpansion = (
     (referenceSize < 8 && objectCount >= 2 ** (referenceSize * 8))
   )
     throw new TypeError("binary plist table width cannot address its contents");
+  // plist >= 5.0.1 rejects every offset-table entry before parsing, including
+  // objects the root does not reach. Check the original table before scalar
+  // normalization moves it: a cloned UID can leave an out-of-range entry
+  // pointing at replacement bytes the patched parser would then accept.
+  for (let object = 0; object < objectCount; object += 1) {
+    const offset = readInteger(offsetTable + object * offsetSize, offsetSize);
+    if (offset < 8 || offset >= offsetTable)
+      throw new TypeError("binary plist object offset is invalid");
+  }
   const normalizedReferenceSize =
     [1, 2, 4, 8].includes(referenceSize) &&
     (referenceSize === 8 || objectCount < 2 ** (referenceSize * 8))
