@@ -2,7 +2,7 @@ REA npm dependency inventory
 Prepared from the root package-lock.json; refresh this inventory when locked dependencies change.
 License identifiers are upstream lockfile declarations, not a legal assessment.
 Runtime includes transitive and optional platform packages; development includes build, test and website tooling.
-Locked package entries: 967; runtime: 180.
+Locked package entries: 971; runtime: 180.
 Full runtime copyright/license/NOTICE texts: npm-runtime-notices.txt.
 
 @algolia/abtesting@1.25.0 | development | MIT
@@ -2525,16 +2525,26 @@ diff3@0.0.3 | runtime | MIT
   Package: https://www.npmjs.com/package/diff3/v/0.0.3
   Archive: https://registry.npmjs.org/diff3/-/diff3-0.0.3.tgz
   Integrity: sha512-iSq8ngPOt0K53A6eVr4d5Kn6GNrM2nQZtC740pzIriHtn4pOQ2lyzEXQMBeVcWERN0ye7fhBsk9PbLLQOnUx/g==
-dom-serializer@2.0.0 | development | MIT
+dom-serializer@3.2.0 | development | MIT
   Lockfile path: node_modules/dom-serializer
-  Package: https://www.npmjs.com/package/dom-serializer/v/2.0.0
-  Archive: https://registry.npmjs.org/dom-serializer/-/dom-serializer-2.0.0.tgz
-  Integrity: sha512-wIkAryiqt/nV5EQKqQpo3SToSOV9J0DnbJqwK7Wv/Trc92zIAYZ4FlMu+JPFW1DfGFt81ZTCGgDEabffXeLyJg==
-entities@4.5.0 | development | BSD-2-Clause
+  Package: https://www.npmjs.com/package/dom-serializer/v/3.2.0
+  Archive: https://registry.npmjs.org/dom-serializer/-/dom-serializer-3.2.0.tgz
+  Integrity: sha512-qSwy2wBIDAEcElArdIvo2TIarfWJuyKrtmNFPQ43l3ADeEdvXxTcmjFKb+Xw+1ryolATMQLCsecVnypTnFeHKg==
+domelementtype@3.0.0 | development | BSD-2-Clause
+  Lockfile path: node_modules/dom-serializer/node_modules/domelementtype
+  Package: https://www.npmjs.com/package/domelementtype/v/3.0.0
+  Archive: https://registry.npmjs.org/domelementtype/-/domelementtype-3.0.0.tgz
+  Integrity: sha512-umCQid3jKbDmVjx8jGaW7uUykm4DEUeyV21hPxNMo2nV955DhUThwqyOIDtreepP31hl84X7G5U9ZfsWvIB3Pg==
+domhandler@6.0.1 | development | BSD-2-Clause
+  Lockfile path: node_modules/dom-serializer/node_modules/domhandler
+  Package: https://www.npmjs.com/package/domhandler/v/6.0.1
+  Archive: https://registry.npmjs.org/domhandler/-/domhandler-6.0.1.tgz
+  Integrity: sha512-gYzvtM72ZtxQO0T048kd6HWSbbGCNOUwcnfQ01cqIJ4X2IYKFFHZ5mKvrQETcFXxsRObZulDaKmy//R7TPtsBg==
+entities@9.0.0 | development | BSD-2-Clause
   Lockfile path: node_modules/dom-serializer/node_modules/entities
-  Package: https://www.npmjs.com/package/entities/v/4.5.0
-  Archive: https://registry.npmjs.org/entities/-/entities-4.5.0.tgz
-  Integrity: sha512-V0hjH4dGPh9Ao5p0MoRY6BVqtwCjhz6vI5LT8AJ55H+4g9/4vbHx1I54fS0XuclLhDHArPQCiMjDxjaL8fPxhw==
+  Package: https://www.npmjs.com/package/entities/v/9.0.0
+  Archive: https://registry.npmjs.org/entities/-/entities-9.0.0.tgz
+  Integrity: sha512-oJFNDJg3kTPwAD1cNn2+WmUq4wFoo09npc3Ydf1D7ED4smRiWrsKnaLxykrTWgyGEcusc87P5dxlAleol9kpkg==
 domelementtype@2.3.0 | development | BSD-2-Clause
   Lockfile path: node_modules/domelementtype
   Package: https://www.npmjs.com/package/domelementtype/v/2.3.0
@@ -2545,11 +2555,21 @@ domhandler@5.0.3 | development | BSD-2-Clause
   Package: https://www.npmjs.com/package/domhandler/v/5.0.3
   Archive: https://registry.npmjs.org/domhandler/-/domhandler-5.0.3.tgz
   Integrity: sha512-cgwlv/1iFQiFnU96XXgROh8xTeetsnJiDsTc7TYCLFd9+/WNkIqPTxiM/8pSd8VIrhXGTf1Ny1q1hquVqDJB5w==
-domutils@3.2.2 | development | BSD-2-Clause
+domutils@4.1.2 | development | BSD-2-Clause
   Lockfile path: node_modules/domutils
-  Package: https://www.npmjs.com/package/domutils/v/3.2.2
-  Archive: https://registry.npmjs.org/domutils/-/domutils-3.2.2.tgz
-  Integrity: sha512-6kZKyUajlDuqlHKVX1w7gyslj9MPIXzIFiz/rGu35uC1wMi+kMhQwGhl4lt9unC9Vb9INnY9Z3/ZA3+FhASLaw==
+  Package: https://www.npmjs.com/package/domutils/v/4.1.2
+  Archive: https://registry.npmjs.org/domutils/-/domutils-4.1.2.tgz
+  Integrity: sha512-oSgrKh9KaGyxAsJSThQksmgAExC1H+pns6jiR63KYshmOIO96L5mt77RwcjsVT9SyRH/AyjLOVqORK49HQ+XAg==
+domelementtype@3.0.0 | development | BSD-2-Clause
+  Lockfile path: node_modules/domutils/node_modules/domelementtype
+  Package: https://www.npmjs.com/package/domelementtype/v/3.0.0
+  Archive: https://registry.npmjs.org/domelementtype/-/domelementtype-3.0.0.tgz
+  Integrity: sha512-umCQid3jKbDmVjx8jGaW7uUykm4DEUeyV21hPxNMo2nV955DhUThwqyOIDtreepP31hl84X7G5U9ZfsWvIB3Pg==
+domhandler@6.0.1 | development | BSD-2-Clause
+  Lockfile path: node_modules/domutils/node_modules/domhandler
+  Package: https://www.npmjs.com/package/domhandler/v/6.0.1
+  Archive: https://registry.npmjs.org/domhandler/-/domhandler-6.0.1.tgz
+  Integrity: sha512-gYzvtM72ZtxQO0T048kd6HWSbbGCNOUwcnfQ01cqIJ4X2IYKFFHZ5mKvrQETcFXxsRObZulDaKmy//R7TPtsBg==
 dot-prop@5.3.0 | development | MIT
   Lockfile path: node_modules/dot-prop
   Package: https://www.npmjs.com/package/dot-prop/v/5.3.0
@@ -3650,16 +3670,16 @@ parse-ms@4.0.0 | development | MIT
   Package: https://www.npmjs.com/package/parse-ms/v/4.0.0
   Archive: https://registry.npmjs.org/parse-ms/-/parse-ms-4.0.0.tgz
   Integrity: sha512-TXfryirbmq34y8QBwgqCVLi+8oA3oWx2eAnSn62ITyEhEYaWRlVZ2DvMM9eZbMs/RfxPu/PK/aBLyGj4IrqMHw==
-parse5@8.0.1 | runtime | MIT
+parse5@8.1.1 | runtime | MIT
   Lockfile path: node_modules/parse5
-  Package: https://www.npmjs.com/package/parse5/v/8.0.1
-  Archive: https://registry.npmjs.org/parse5/-/parse5-8.0.1.tgz
-  Integrity: sha512-z1e/HMG90obSGeidlli3hj7cbocou0/wa5HacvI3ASx34PecNjNQeaHNo5WIZpWofN9kgkqV1q5YvXe3F0FoPw==
-entities@8.1.0 | runtime | BSD-2-Clause
+  Package: https://www.npmjs.com/package/parse5/v/8.1.1
+  Archive: https://registry.npmjs.org/parse5/-/parse5-8.1.1.tgz
+  Integrity: sha512-EcR/6WDcU7b2N3vQSxKALCk9lXGtUMQxXio008OEMBE0kavu/7JLfBEeFPzi43nMqVDSbEn3QCK+BMCc9zO//w==
+entities@9.0.0 | runtime | BSD-2-Clause
   Lockfile path: node_modules/parse5/node_modules/entities
-  Package: https://www.npmjs.com/package/entities/v/8.1.0
-  Archive: https://registry.npmjs.org/entities/-/entities-8.1.0.tgz
-  Integrity: sha512-kxL7msIffSuh9aaFAMD7rxAIuTRMAHMeBtgHW2yUdWw732ZNh4MehkF2gdjvtdmikkaIP9bFDDJOPlsvm7avrA==
+  Package: https://www.npmjs.com/package/entities/v/9.0.0
+  Archive: https://registry.npmjs.org/entities/-/entities-9.0.0.tgz
+  Integrity: sha512-oJFNDJg3kTPwAD1cNn2+WmUq4wFoo09npc3Ydf1D7ED4smRiWrsKnaLxykrTWgyGEcusc87P5dxlAleol9kpkg==
 path-exists@4.0.0 | development | MIT
   Lockfile path: node_modules/path-exists
   Package: https://www.npmjs.com/package/path-exists/v/4.0.0
